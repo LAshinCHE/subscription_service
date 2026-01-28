@@ -1,0 +1,6 @@
+http:
+    port: ":8080"
+
+log:
+    level: info
+    format: console
