@@ -3,8 +3,8 @@ package config
 import (
 	"fmt"
 	"os"
-	"subscription_service/intrernal/api"
-	"subscription_service/intrernal/logger"
+	"subscription_service/internal/api"
+	"subscription_service/internal/logger"
 
 	"gopkg.in/yaml.v2"
 )
