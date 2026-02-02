@@ -1,9 +1,17 @@
 package http
 
-import "github.com/gorilla/mux"
+import (
+	_ "subscription_service/docs"
 
-func newRouter(h *HTTPHandler) *mux.Router {
+	"github.com/gorilla/mux"
+	httpSwagger "github.com/swaggo/http-swagger"
+	"go.uber.org/zap"
+)
+
+func NewRouter(h *HTTPHandler, logger *zap.Logger) *mux.Router {
 	r := mux.NewRouter()
+
+	r.Use(LoggingMiddleware(logger))
 
 	// CRUDL
 	r.HandleFunc("/subscriptions", h.CreateSubscription).Methods("POST")
@@ -15,5 +23,6 @@ func newRouter(h *HTTPHandler) *mux.Router {
 	// aggregation
 	r.HandleFunc("/subscriptions/total", h.GetTotalPrice).Methods("GET")
 
+	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 	return r
 }

@@ -7,10 +7,18 @@ import (
 	"subscription_service/internal/models"
 	"subscription_service/internal/storage"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type Subscription struct {
 	repo storage.Subscription
+}
+
+func NewSubscription(repo storage.Subscription) *Subscription {
+	return &Subscription{
+		repo: repo,
+	}
 }
 
 func (s *Subscription) Update(
@@ -54,4 +62,34 @@ func (s *Subscription) Update(
 	}
 
 	return s.repo.Update(ctx, sub)
+}
+
+func (s *Subscription) GetByID(ctx context.Context, id uuid.UUID) (models.Subscription, error) {
+	return models.Subscription{}, nil
+}
+func (s *Subscription) Create(ctx context.Context, sub models.Subscription) (uuid.UUID, error) {
+	return uuid.New(), nil
+}
+func (s *Subscription) Delete(ctx context.Context, id uuid.UUID) error {
+	return nil
+}
+
+func (s *Subscription) List(
+	ctx context.Context,
+	userID *uuid.UUID,
+	serviceName string,
+	limit int,
+	offset int,
+) ([]models.Subscription, int, error) {
+	return nil, 0, nil
+}
+
+func (s *Subscription) GetTotal(
+	ctx context.Context,
+	startDate string,
+	endDate string,
+	userID *uuid.UUID,
+	serviceName string,
+) (int, error) {
+	return 0, nil
 }

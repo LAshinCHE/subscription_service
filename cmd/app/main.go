@@ -5,16 +5,27 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"subscription_service/cmd/internal"
 	"subscription_service/internal/config"
 	"subscription_service/internal/logger"
+	"subscription_service/internal/service"
+	"subscription_service/internal/storage/postgres"
 	"syscall"
 	"time"
+
+	myhttp "subscription_service/internal/api/http"
 
 	"go.uber.org/zap"
 )
 
-var configPath = "../../.env/config.yaml"
+var configPath = ".env/config.yml"
 
+// @title My API
+// @version 1.0
+// @description REST-сервис для агрегации онлайн-подписок пользователей
+
+// @host localhost:8080
+// @BasePath /
 func main() {
 
 	conf, err := config.LoadConfig(configPath)
@@ -30,8 +41,17 @@ func main() {
 
 	log.Info("config loaded successfully")
 
+	db, err := internal.NewPostgreSQL()
+	repo := postgres.NewRepository(db)
+
+	serv := service.NewSubscription(repo)
+
+	handler := myhttp.NewHandler(serv)
+	r := myhttp.NewRouter(handler, log)
+
 	server := http.Server{
 		Addr:         conf.HTTP.Port,
+		Handler:      r,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,

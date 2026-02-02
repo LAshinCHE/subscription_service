@@ -11,10 +11,12 @@ import (
 	"github.com/gorilla/mux"
 )
 
+// SubscriptionGetRequest модель запроса получение подписки
 type SubscriptionGetRequest struct {
 	ID uuid.UUID `json:"id"`
 }
 
+// SubscriptionGetRequest модель ответа при получение подписки
 type SubscriptionGetResponse struct {
 	ID          uuid.UUID `json:"id"`
 	ServiceName string    `json:"service_name"`
@@ -24,6 +26,7 @@ type SubscriptionGetResponse struct {
 	EndDate     *string   `json:"end_date,omitempty"`
 }
 
+// SubscriptionCreateRequest модель запроса создания подписки
 type SubscriptionCreateRequest struct {
 	ServiceName string    `json:"service_name"`
 	Price       int       `json:"price"`
@@ -32,10 +35,12 @@ type SubscriptionCreateRequest struct {
 	EndDate     *string   `json:"end_date,omitempty"`
 }
 
+// SubscriptionCreateResponse модель ответа при создании подписки
 type SubscriptionCreateResponse struct {
 	ID uuid.UUID `json:"id"`
 }
 
+// SubscriptionUpdateRequest модель запроса обновления подписки
 type SubscriptionUpdateRequest struct {
 	ServiceName *string `json:"service_name,omitempty"`
 	Price       *int    `json:"price,omitempty"`
@@ -43,15 +48,27 @@ type SubscriptionUpdateRequest struct {
 	EndDate     *string `json:"end_date,omitempty"`
 }
 
+// SubscriptionListResponse модель ответа список подписок
 type SubscriptionListResponse struct {
 	Items []SubscriptionGetResponse `json:"items"`
 	Total int                       `json:"total"`
 }
 
+// SubscriptionTotalResponse модель ответа общая стоимость подписок по фильтру
 type SubscriptionTotalResponse struct {
 	TotalPrice int `json:"total_price"`
 }
 
+// GetSubscription godoc
+// @Summary Получить подписку
+// @Description Получить подписку по ID
+// @Tags subscriptions
+// @Produce json
+// @Param id path string true "Subscription ID"
+// @Success 200 {object} SubscriptionGetResponse
+// @Failure 400 {string} string "Invalid ID"
+// @Failure 500 {string} string "Internal error"
+// @Router /subscriptions/{id} [get]
 func (h *HTTPHandler) GetSubscription(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 
@@ -83,6 +100,17 @@ func (h *HTTPHandler) GetSubscription(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
+// CreateSubscription godoc
+// @Summary Создать подписку
+// @Description Создаёт новую подписку пользователя
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param request body SubscriptionCreateRequest true "Данные подписки"
+// @Success 201 {object} SubscriptionCreateResponse
+// @Failure 400 {string} string "Bad request"
+// @Failure 500 {string} string "Internal error"
+// @Router /subscriptions [post]
 func (h *HTTPHandler) CreateSubscription(w http.ResponseWriter, r *http.Request) {
 	var req SubscriptionCreateRequest
 
@@ -116,6 +144,19 @@ func (h *HTTPHandler) CreateSubscription(w http.ResponseWriter, r *http.Request)
 	_ = json.NewEncoder(w).Encode(resp)
 }
 
+// GetTotalPrice godoc
+// @Summary Подсчёт стоимости подписок
+// @Description Считает суммарную стоимость подписок за период
+// @Tags subscriptions
+// @Produce json
+// @Param start_date query string true "Начало периода (MM-YYYY)"
+// @Param end_date query string true "Конец периода (MM-YYYY)"
+// @Param user_id query string false "User ID"
+// @Param service_name query string false "Название сервиса"
+// @Success 200 {object} SubscriptionTotalResponse
+// @Failure 400 {string} string "Bad request"
+// @Failure 500 {string} string "Internal error"
+// @Router /subscriptions/total [get]
 func (h *HTTPHandler) GetTotalPrice(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 
@@ -158,6 +199,15 @@ func (h *HTTPHandler) GetTotalPrice(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(resp)
 }
 
+// DeleteSubscription godoc
+// @Summary Удалить подписку
+// @Description Удаляет подписку по ID
+// @Tags subscriptions
+// @Param id path string true "Subscription ID"
+// @Success 204 {string} string "No Content"
+// @Failure 400 {string} string "Invalid ID"
+// @Failure 500 {string} string "Internal error"
+// @Router /subscriptions/{id} [delete]
 func (h *HTTPHandler) DeleteSubscription(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 
@@ -175,6 +225,18 @@ func (h *HTTPHandler) DeleteSubscription(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// UpdateSubscription godoc
+// @Summary Обновить подписку
+// @Description Обновляет данные подписки
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param id path string true "Subscription ID"
+// @Param request body SubscriptionUpdateRequest true "Обновляемые поля"
+// @Success 200 {string} string "OK"
+// @Failure 400 {string} string "Invalid request"
+// @Failure 500 {string} string "Internal error"
+// @Router /subscriptions/{id} [put]
 func (h *HTTPHandler) UpdateSubscription(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 
@@ -206,6 +268,18 @@ func (h *HTTPHandler) UpdateSubscription(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusOK)
 }
 
+// ListSubscriptions godoc
+// @Summary Список подписок
+// @Description Получить список подписок с фильтрацией
+// @Tags subscriptions
+// @Produce json
+// @Param user_id query string false "User ID"
+// @Param service_name query string false "Название сервиса"
+// @Param limit query int false "Лимит"
+// @Param offset query int false "Смещение"
+// @Success 200 {object} SubscriptionListResponse
+// @Failure 500 {string} string "Internal error"
+// @Router /subscriptions [get]
 func (h *HTTPHandler) ListSubscriptions(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 

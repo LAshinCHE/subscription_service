@@ -6,7 +6,7 @@ type HTTPHandler struct {
 	subscription service.SubscriptionI
 }
 
-func NewHendler(sub service.SubscriptionI) *HTTPHandler {
+func NewHandler(sub service.SubscriptionI) *HTTPHandler {
 	return &HTTPHandler{
 		subscription: sub,
 	}
