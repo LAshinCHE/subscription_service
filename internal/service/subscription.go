@@ -64,14 +64,32 @@ func (s *Subscription) Update(
 	return s.repo.Update(ctx, sub)
 }
 
-func (s *Subscription) GetByID(ctx context.Context, id uuid.UUID) (models.Subscription, error) {
-	return models.Subscription{}, nil
+func (s *Subscription) GetByID(
+	ctx context.Context,
+	id uuid.UUID,
+) (models.Subscription, error) {
+
+	return s.repo.GetByID(ctx, id)
 }
-func (s *Subscription) Create(ctx context.Context, sub models.Subscription) (uuid.UUID, error) {
-	return uuid.New(), nil
+
+func (s *Subscription) Create(
+	ctx context.Context,
+	sub models.Subscription,
+) (uuid.UUID, error) {
+
+	if sub.Price <= 0 {
+		return uuid.Nil, errors.New("price must be greater than zero")
+	}
+
+	return s.repo.Create(ctx, sub)
 }
-func (s *Subscription) Delete(ctx context.Context, id uuid.UUID) error {
-	return nil
+
+func (s *Subscription) Delete(
+	ctx context.Context,
+	id uuid.UUID,
+) error {
+
+	return s.repo.Delete(ctx, id)
 }
 
 func (s *Subscription) List(
@@ -81,7 +99,16 @@ func (s *Subscription) List(
 	limit int,
 	offset int,
 ) ([]models.Subscription, int, error) {
-	return nil, 0, nil
+
+	if limit <= 0 {
+		limit = 10
+	}
+
+	if offset < 0 {
+		offset = 0
+	}
+
+	return s.repo.List(ctx, userID, serviceName, limit, offset)
 }
 
 func (s *Subscription) GetTotal(
@@ -91,5 +118,61 @@ func (s *Subscription) GetTotal(
 	userID *uuid.UUID,
 	serviceName string,
 ) (int, error) {
-	return 0, nil
+
+	start, err := time.Parse("01-2006", startDate)
+	if err != nil {
+		return 0, errors.New("invalid start_date format")
+	}
+
+	end, err := time.Parse("01-2006", endDate)
+	if err != nil {
+		return 0, errors.New("invalid end_date format")
+	}
+
+	if end.Before(start) {
+		return 0, errors.New("end_date must be after start_date")
+	}
+
+	subs, err := s.repo.GetForPeriod(ctx, start, end, userID, serviceName)
+	if err != nil {
+		return 0, err
+	}
+
+	total := 0
+
+	for _, sub := range subs {
+		total += sub.Price * countMonths(sub, start, end)
+	}
+
+	return total, nil
+}
+
+func countMonths(
+	sub models.Subscription,
+	periodStart time.Time,
+	periodEnd time.Time,
+) int {
+
+	start := maxDate(sub.StartDate, periodStart)
+	end := periodEnd
+
+	if sub.EndDate != nil && sub.EndDate.Before(end) {
+		end = *sub.EndDate
+	}
+
+	if end.Before(start) {
+		return 0
+	}
+
+	years := end.Year() - start.Year()
+	months := int(end.Month() - start.Month())
+
+	return years*12 + months + 1
+}
+
+func maxDate(a, b time.Time) time.Time {
+	if a.After(b) {
+		return a
+	}
+	return b
 }

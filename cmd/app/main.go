@@ -9,7 +9,7 @@ import (
 	"subscription_service/internal/config"
 	"subscription_service/internal/logger"
 	"subscription_service/internal/service"
-	"subscription_service/internal/storage/postgres"
+	repository "subscription_service/internal/storage/postgres"
 	"syscall"
 	"time"
 
@@ -39,10 +39,13 @@ func main() {
 	}
 	defer log.Sync()
 
-	log.Info("config loaded successfully")
+	log.Info("config loaded successfully", zap.Any("config", conf))
 
-	db, err := internal.NewPostgreSQL()
-	repo := postgres.NewRepository(db)
+	db, err := internal.NewPostgreSQL(conf)
+	if err != nil {
+		panic(err)
+	}
+	repo := repository.NewSubscriptionRepository(db)
 
 	serv := service.NewSubscription(repo)
 

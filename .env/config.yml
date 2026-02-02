@@ -4,3 +4,10 @@ http:
 log:
     level: info
     format: console
+
+database:
+  host: subscription_postgres
+  port: 5432
+  user: postgres
+  password: yourpassword
+  dbname: subscription_db
